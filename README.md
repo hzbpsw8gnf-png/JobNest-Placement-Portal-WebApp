@@ -1,1 +1,3 @@
-# JobNest-Placement-Portal-WebApp
+##JobNest – Placement Portal WebApp
+
+####JobNest is a centralized web-based placement management platform designed to simplify and digitize the campus recruitment process for students, recruiters, and placement administrators. It brings placement opportunities, student profiles, company requirements, eligibility criteria, applications, and recruitment activities into a single organized system. Students can discover and apply for relevant opportunities, recruiters can manage job openings and applications, while placement administrators can efficiently coordinate and monitor the overall placement process. By reducing manual effort and scattered communication, JobNest aims to make campus placements more structured, transparent, accessible, and efficient for everyone involved.
