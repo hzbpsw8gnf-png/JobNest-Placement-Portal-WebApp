@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ drive.job_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">💼 {{ drive.job_title }}</h5>
+            </div>
+            <div class="card-body">
+
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <th width="35%">Company</th>
+                        <td>{{ company.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Location</th>
+                        <td>{{ drive.location or 'Not specified' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Salary</th>
+                        <td>{{ drive.salary or 'Not disclosed' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Deadline</th>
+                        <td>{{ drive.application_deadline or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Eligibility</th>
+                        <td>{{ drive.eligibility_criteria or 'Open to all' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Job Description</th>
+                        <td>{{ drive.job_description }}</td>
+                    </tr>
+                </table>
+
+            </div>
+        </div>
+
+        <!-- Apply / Already Applied -->
+        {% if already_applied %}
+            <div class="alert alert-info">
+                ✅ You have already applied for this drive.
+                Current status:
+                <strong>{{ already_applied.status }}</strong>
+            </div>
+        {% else %}
+            <form method="POST"
+                  action="/student/drive/apply/{{ drive.id }}">
+                <button type="submit" class="btn btn-success btn-block">
+                    Apply Now
+                </button>
+            </form>
+        {% endif %}
+
+        <div class="mt-3">
+            <a href="/student/dashboard" class="btn btn-outline-secondary">
+                ← Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

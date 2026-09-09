@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Header -->
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h3>🎓 Welcome, {{ std.name }}</h3>
+            <p class="text-muted mb-0">
+                {{ std.branch }} | CGPA: {{ std.cgpa }} | {{ std.email }}
+            </p>
+        </div>
+        <div>
+            <a href="/student/profile/edit" class="btn btn-outline-secondary btn-sm mr-2">
+                ✏️ Edit Profile
+            </a>
+            <a href="/student/history" class="btn btn-outline-primary btn-sm">
+                📜 Placement History
+            </a>
+        </div>
+    </div>
+</div>
+
+<hr>
+
+
+<!-- AVAILABLE DRIVES -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">💼 Available Placement Drives</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if available_drives %}
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Drive ID</th>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Location</th>
+                            <th>Salary</th>
+                            <th>Deadline</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in available_drives %}
+                        <tr>
+                            <td>{{ drive.id }}</td>
+                            <td>{{ drive.job_title }}</td>
+                            <td>{{ drive.company.name }}</td>
+                            <td>{{ drive.location or '-' }}</td>
+                            <td>{{ drive.salary or '-' }}</td>
+                            <td>{{ drive.application_deadline or '-' }}</td>
+                            <td>
+                                <a href="/student/drive/{{ drive.id }}"
+                                   class="btn btn-info btn-sm">View Details</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted p-3 mb-0">
+                        No placement drives available right now.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- MY APPLICATIONS -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">📝 My Applications</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if applications %}
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>App ID</th>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td>{{ app.id }}</td>
+                            <td>{{ app.drive.job_title }}</td>
+                            <td>{{ app.drive.company.name }}</td>
+                            <td>{{ app.application_date.strftime('%d-%m-%Y') }}</td>
+                            <td>
+                                {% if app.status == 'Selected' %}
+                                    <span class="badge badge-success">✅ Selected</span>
+                                {% elif app.status == 'Shortlisted' %}
+                                    <span class="badge badge-info">🔵 Shortlisted</span>
+                                {% elif app.status == 'Rejected' %}
+                                    <span class="badge badge-danger">❌ Rejected</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">⏳ Applied</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/student/drive/{{ app.drive_id }}"
+                                   class="btn btn-outline-primary btn-sm">View Drive</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted p-3 mb-0">
+                        You haven't applied to any drives yet.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Review Application{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">👤 Student Application</h5>
+            </div>
+            <div class="card-body">
+
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <th width="35%">Student Name</th>
+                        <td>{{ student.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ student.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Branch</th>
+                        <td>{{ student.branch }}</td>
+                    </tr>
+                    <tr>
+                        <th>CGPA</th>
+                        <td>{{ student.cgpa }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone</th>
+                        <td>{{ student.phone or 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Resume</th>
+                        <td>
+                            {% if student.resume %}
+                                <a href="{{ url_for('static', filename='resumes/' + student.resume) }}">
+                                   target="_blank"
+                                   class="btn btn-outline-primary btn-sm">
+                                   View Resume
+                                </a>
+                            {% else %}
+                                <span class="text-muted">No resume uploaded</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Applied For</th>
+                        <td>{{ drive.job_title }}</td>
+                    </tr>
+                    <tr>
+                        <th>Applied On</th>
+                        <td>{{ application.application_date.strftime('%d-%m-%Y') }}</td>
+                    </tr>
+                    <tr>
+                        <th>Current Status</th>
+                        <td>
+                            {% if application.status == 'Selected' %}
+                                <span class="badge badge-success">Selected</span>
+                            {% elif application.status == 'Shortlisted' %}
+                                <span class="badge badge-info">Shortlisted</span>
+                            {% elif application.status == 'Rejected' %}
+                                <span class="badge badge-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Applied</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+
+            </div>
+        </div>
+
+        <!-- Update Status Form -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0">Update Application Status</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST"
+                      action="/company/application/update/{{ application.id }}">
+                    <div class="form-group">
+                        <label>Change Status To</label>
+                        <select name="status" class="form-control" required>
+                            <option value="" disabled selected>-- Select Status --</option>
+                            <option value="Applied"
+                                {{ 'selected' if application.status == 'Applied' }}>
+                                Applied
+                            </option>
+                            <option value="Shortlisted"
+                                {{ 'selected' if application.status == 'Shortlisted' }}>
+                                Shortlisted
+                            </option>
+                            <option value="Selected"
+                                {{ 'selected' if application.status == 'Selected' }}>
+                                Selected
+                            </option>
+                            <option value="Rejected"
+                                {{ 'selected' if application.status == 'Rejected' }}>
+                                Rejected
+                            </option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Update Status
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <a href="/company/drive/{{ drive.id }}/applications"
+           class="btn btn-outline-secondary">
+            ← Back to Applications
+        </a>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Welcome + Stats -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h3>👤 Welcome, Admin</h3>
+        <hr>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-primary shadow-sm">
+            <div class="card-body text-center">
+                <h2>{{ total_students }}</h2>
+                <p class="mb-0">Total Students</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-success shadow-sm">
+            <div class="card-body text-center">
+                <h2>{{ total_companies }}</h2>
+                <p class="mb-0">Total Companies</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-warning shadow-sm">
+            <div class="card-body text-center">
+                <h2>{{ total_drives }}</h2>
+                <p class="mb-0">Placement Drives</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-white bg-danger shadow-sm">
+            <div class="card-body text-center">
+                <h2>{{ total_applications }}</h2>
+                <p class="mb-0">Applications</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- SEARCH BAR -->
+<div class="row mb-4">
+    <div class="col-12">
+        <form method="GET" action="/admin/dashboard">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control"
+                       placeholder="Search students or companies by name / email..."
+                       value="{{ search_query }}">
+                <div class="input-group-append">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    {% if search_query %}
+                        <a href="/admin/dashboard" class="btn btn-outline-secondary">Clear</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- PENDING COMPANY APPROVALS -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">⏳ Pending Company Approvals</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if pending_companies %}
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Company Name</th>
+                            <th>Email</th>
+                            <th>HR Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in pending_companies %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ comp.name }}</td>
+                            <td>{{ comp.email }}</td>
+                            <td>{{ comp.hr_contact }}</td>
+                            <td>
+                                <a href="/admin/company/approve/{{ comp.id }}"
+                                   class="btn btn-success btn-sm">Approve</a>
+                                <a href="/admin/company/reject/{{ comp.id }}"
+                                   class="btn btn-danger btn-sm">Reject</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted p-3 mb-0">No pending company approvals.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- PENDING DRIVE APPROVALS -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">⏳ Pending Drive Approvals</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if pending_drives %}
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Drive ID</th>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Deadline</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in pending_drives %}
+                        <tr>
+                            <td>{{ drive.id }}</td>
+                            <td>{{ drive.job_title }}</td>
+                            <td>{{ drive.company.name }}</td>
+                            <td>{{ drive.application_deadline }}</td>
+                            <td>
+                                <a href="/admin/drive/approve/{{ drive.id }}"
+                                   class="btn btn-success btn-sm">Approve</a>
+                                <a href="/admin/drive/reject/{{ drive.id }}"
+                                   class="btn btn-danger btn-sm">Reject</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted p-3 mb-0">No pending drive approvals.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ALL COMPANIES -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">🏢 Registered Companies</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if companies %}
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Approved</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in companies %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ comp.name }}</td>
+                            <td>{{ comp.email }}</td>
+                            <td>
+                                {% if comp.is_approved %}
+                                    <span class="badge badge-success">Yes</span>
+                                {% else %}
+                                    <span class="badge badge-warning">No</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if comp.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Blacklisted</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if comp.is_active %}
+                                    <a href="/admin/company/blacklist/{{ comp.id }}"
+                                       class="btn btn-danger btn-sm">Blacklist</a>
+                                {% else %}
+                                    <a href="/admin/company/activate/{{ comp.id }}"
+                                       class="btn btn-success btn-sm">Activate</a>
+                                {% endif %}
+                                <a href="/admin/company/delete/{{ comp.id }}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('Delete this company?')">Delete</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted p-3 mb-0">No companies found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ALL STUDENTS -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">🎓 Registered Students</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if students %}
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Branch</th>
+                            <th>CGPA</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for std in students %}
+                        <tr>
+                            <td>{{ std.id }}</td>
+                            <td>{{ std.name }}</td>
+                            <td>{{ std.email }}</td>
+                            <td>{{ std.branch }}</td>
+                            <td>{{ std.cgpa }}</td>
+                            <td>
+                                {% if std.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Blacklisted</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if std.is_active %}
+                                    <a href="/admin/student/blacklist/{{ std.id }}"
+                                       class="btn btn-danger btn-sm">Blacklist</a>
+                                {% else %}
+                                    <a href="/admin/student/activate/{{ std.id }}"
+                                       class="btn btn-success btn-sm">Activate</a>
+                                {% endif %}
+                                <a href="/admin/student/delete/{{ std.id }}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('Delete this student?')">Delete</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted p-3 mb-0">No students found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ALL DRIVES -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">📋 All Placement Drives</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if all_drives %}
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Deadline</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in all_drives %}
+                        <tr>
+                            <td>{{ drive.id }}</td>
+                            <td>{{ drive.job_title }}</td>
+                            <td>{{ drive.company.name }}</td>
+                            <td>{{ drive.application_deadline }}</td>
+                            <td>
+                                {% if drive.status == 'Approved' %}
+                                    <span class="badge badge-success">Approved</span>
+                                {% elif drive.status == 'Pending' %}
+                                    <span class="badge badge-warning">Pending</span>
+                                {% elif drive.status == 'Rejected' %}
+                                    <span class="badge badge-danger">Rejected</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Closed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted p-3 mb-0">No drives found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ALL APPLICATIONS -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">📝 All Applications</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if all_applications %}
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Drive</th>
+                            <th>Company</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in all_applications %}
+                        <tr>
+                            <td>{{ app.id }}</td>
+                            <td>{{ app.student.name }}</td>
+                            <td>{{ app.drive.job_title }}</td>
+                            <td>{{ app.drive.company.name }}</td>
+                            <td>{{ app.application_date.strftime('%d-%m-%Y') }}</td>
+                            <td>
+                                {% if app.status == 'Selected' %}
+                                    <span class="badge badge-success">Selected</span>
+                                {% elif app.status == 'Shortlisted' %}
+                                    <span class="badge badge-info">Shortlisted</span>
+                                {% elif app.status == 'Rejected' %}
+                                    <span class="badge badge-danger">Rejected</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Applied</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p class="text-muted p-3 mb-0">No applications found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

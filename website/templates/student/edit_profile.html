@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">✏️ Edit Profile</h5>
+            </div>
+            <div class="card-body p-4">
+
+                <form method="POST" action="/student/profile/edit"
+                      enctype="multipart/form-data">
+
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" class="form-control"
+                               value="{{ std.name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Branch</label>
+                        <select name="branch" class="form-control" required>
+                            <option value="CSE" {{ 'selected' if std.branch == 'CSE' }}>Computer Science & Engineering</option>
+                            <option value="ECE" {{ 'selected' if std.branch == 'ECE' }}>Electronics & Communication</option>
+                            <option value="EEE" {{ 'selected' if std.branch == 'EEE' }}>Electrical & Electronics</option>
+                            <option value="MECH" {{ 'selected' if std.branch == 'MECH' }}>Mechanical Engineering</option>
+                            <option value="CIVIL" {{ 'selected' if std.branch == 'CIVIL' }}>Civil Engineering</option>
+                            <option value="IT" {{ 'selected' if std.branch == 'IT' }}>Information Technology</option>
+                            <option value="AIDS" {{ 'selected' if std.branch == 'AIDS' }}>AI & Data Science</option>
+                            <option value="OTHER" {{ 'selected' if std.branch == 'OTHER' }}>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Phone Number</label>
+                            <input type="tel" name="phone" class="form-control"
+                                   value="{{ std.phone or '' }}"
+                                   pattern="[0-9]{10}">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>CGPA</label>
+                            <input type="number" name="cgpa" class="form-control"
+                                   value="{{ std.cgpa }}"
+                                   min="0" max="10" step="0.01">
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6 class="text-muted">Change Password (optional)</h6>
+
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" name="new_password"
+                               class="form-control"
+                               placeholder="Leave blank to keep current password"
+                               minlength="6">
+                    </div>
+
+                    <hr>
+                    <h6 class="text-muted">Resume Upload</h6>
+
+                    <div class="form-group">
+                        <label>Upload Resume (PDF/DOC)</label>
+                        <input type="file" name="resume" class="form-control-file"
+                               accept=".pdf,.doc,.docx">
+                        {% if std.resume %}
+                            <small class="text-muted">
+                                Current resume:
+                                <a href="/static/resumes/{{ std.resume }}"
+                                   target="_blank">View current resume</a>
+                            </small>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block mt-3">
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="/student/dashboard" class="btn btn-outline-secondary">
+                ← Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

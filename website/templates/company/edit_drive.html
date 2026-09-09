@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Edit Drive{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">✏️ Edit Placement Drive</h5>
+            </div>
+            <div class="card-body p-4">
+
+                <form method="POST" action="/company/drive/edit/{{ drive.id }}">
+
+                    <div class="form-group">
+                        <label>Job Title</label>
+                        <input type="text" name="job_title" class="form-control"
+                               value="{{ drive.job_title }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job Description</label>
+                        <textarea name="job_description" class="form-control"
+                                  rows="4" required>{{ drive.job_description }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Eligibility Criteria</label>
+                        <textarea name="eligibility_criteria"
+                                  class="form-control"
+                                  rows="2">{{ drive.eligibility_criteria }}</textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Salary Package</label>
+                            <input type="text" name="salary" class="form-control"
+                                   value="{{ drive.salary or '' }}">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Location</label>
+                            <input type="text" name="location" class="form-control"
+                                   value="{{ drive.location or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Application Deadline</label>
+                        <input type="date" name="application_deadline"
+                               class="form-control"
+                               value="{{ drive.application_deadline }}" required>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        ⚠️ Editing this drive will reset its status to Pending.
+                        Admin re-approval will be required.
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary btn-block mt-2">
+                        Update Drive
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="/company/dashboard" class="btn btn-outline-secondary">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
